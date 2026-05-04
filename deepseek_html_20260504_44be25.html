@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Logezy - Votre maison, en toute confiance</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 (free icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #0F172A;
+      color: #0F172A;
+    }
+
+    /* App container + responsive */
+    .app-container {
+      max-width: 500px;
+      margin: 0 auto;
+      background: #F8FAFC;
+      min-height: 100vh;
+      position: relative;
+      box-shadow: 0 0 40px rgba(0,0,0,0.1);
+    }
+
+    /* For web-like expanded view, limit width but allow inner scaling */
+    @media (min-width: 700px) {
+      .app-container {
+        max-width: 450px;
+        border-radius: 32px;
+        margin: 20px auto;
+        overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+      }
+    }
+
+    /* Screen switching logic */
+    .screen {
+      display: none;
+      width: 100%;
+      min-height: 100vh;
+      background: #F8FAFC;
+      position: relative;
+      flex-direction: column;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* scrollable content */
+    .scrollable {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 80px;
+    }
+
+    /* Typography tokens */
+    .display-hero { font-family: 'Playfair Display', serif; font-weight: 900; font-size: 40px; line-height: 1.1; }
+    .h1 { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 30px; }
+    .h2 { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 24px; }
+    .h3 { font-weight: 600; font-size: 20px; }
+    .body-large { font-size: 16px; line-height: 1.5; }
+    .body-default { font-size: 14px; line-height: 1.5; }
+    .label-caps { font-weight: 700; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; }
+    .price-large { font-weight: 900; font-size: 26px; }
+
+    /* Colors */
+    .bg-primary { background: #1A6B3C; }
+    .text-primary { color: #1A6B3C; }
+    .bg-gold { background: #F59E0B; }
+    .text-gold { color: #F59E0B; }
+    .bg-teal { background: #0D9488; }
+    .border-muted { border-color: #E2E8F0; }
+    
+    /* components */
+    .card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+    .btn-primary {
+      background: #1A6B3C;
+      color: white;
+      box-shadow: 0 6px 20px rgba(26,107,60,0.3);
+    }
+    .btn-primary:hover { background: #0F4A28; }
+    .btn-secondary {
+      background: white;
+      border: 2px solid #1A6B3C;
+      color: #1A6B3C;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: #1A6B3C;
+    }
+    .btn-small { padding: 7px 14px; font-size: 12px; border-radius: 8px; }
+    .btn-full { width: 100%; }
+    
+    /* badge */
+    .badge {
+      display: inline-flex;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 10px;
+      background: #E8F5EE;
+      color: #1A6B3C;
+    }
+    .badge-verified { background: #10B98120; color: #10B981; }
+    
+    /* bottom nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      border-top: 1px solid #E2E8F0;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 12px 20px;
+      z-index: 20;
+    }
+    .nav-item { text-align: center; font-size: 12px; color: #94A3B8; cursor: pointer; }
+    .nav-item.active { color: #1A6B3C; font-weight: 700; }
+    .nav-item i { font-size: 22px; display: block; margin-bottom: 2px; }
+    
+    /* status bar mock */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 20px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      background: transparent;
+    }
+    
+    /* gradient headers */
+    .gradient-header {
+      background: linear-gradient(160deg, #0F4A28, #1A6B3C, #0D9488);
+      padding: 20px;
+      color: white;
+    }
+    
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #E2E8F0;
+      background: #F8FAFC;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+    }
+    input:focus { outline: none; border-color: #1A6B3C; box-shadow: 0 0 0 3px rgba(26,107,60,0.1); }
+    
+    .property-card { margin-bottom: 16px; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    
+    /* toast */
+    .toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0F172Aee;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-size: 13px;
+      z-index: 200;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.3s;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container" id="appRoot">
+  <!-- DYNAMIC SCREENS INJECTED BY JS -->
+</div>
+<script>
+  // --------------------------------------------------------------
+  // MOCK DATA & GLOBAL STATE
+  // --------------------------------------------------------------
+  let currentUser = null; // "guest", "owner", "tenant" for demo: simple state
+  let currentScreen = "splash";
+  let guestMode = false;
+  let favorites = [];
+  let selectedRole = "Locataire";
+  let activeTab = "home";
+  
+  // Helper: showToast
+  function showToast(msg, duration = 2000) {
+    let toastDiv = document.querySelector('.toast-global');
+    if(!toastDiv) {
+      toastDiv = document.createElement('div');
+      toastDiv.className = 'toast toast-global';
+      document.body.appendChild(toastDiv);
+    }
+    toastDiv.innerText = msg;
+    toastDiv.style.opacity = '1';
+    setTimeout(() => { toastDiv.style.opacity = '0'; }, duration);
+  }
+  
+  // Helper: navigate
+  function navigateTo(screenId, extra = {}) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById(screenId);
+    if(target) target.classList.add('active');
+    currentScreen = screenId;
+    if(screenId === 'guestHome' || screenId === 'homeConnected') updateBottomNav();
+    if(screenId === 'dashTenant') updateBottomNav();
+    if(screenId === 'dashOwner') updateBottomNav();
+    window.scrollTo(0,0);
+  }
+  
+  // update bottom nav highlight
+  function updateBottomNav() {
+    const activeScr = currentScreen;
+    const btns = document.querySelectorAll('.nav-item');
+    btns.forEach(btn => {
+      btn.classList.remove('active');
+      if(activeScr === 'guestHome' && btn.dataset.tab === 'home') btn.classList.add('active');
+      if(activeScr === 'homeConnected' && btn.dataset.tab === 'home') btn.classList.add('active');
+      if(activeScr === 'searchScreen' && btn.dataset.tab === 'search') btn.classList.add('active');
+      if(activeScr === 'dashTenant' && btn.dataset.tab === 'favorites') btn.classList.add('active');
+      if(activeScr === 'profileScreen' && btn.dataset.tab === 'profile') btn.classList.add('active');
+      if(activeScr === 'messagesScreen' && btn.dataset.tab === 'messages') btn.classList.add('active');
+      if(activeScr === 'dashOwner' && btn.dataset.tab === 'profile') btn.classList.add('active');
+    });
+  }
+  
+  // Helpers for auth mock
+  function doLogin() { currentUser = { type: 'owner', name: 'Koffi' }; guestMode = false; navigateTo('dashOwner'); showToast('Bienvenue Koffi'); }
+  function doRegister(role) { currentUser = { type: role === 'Propriétaire' ? 'owner' : 'tenant', name: 'Nouveau' }; if(role === 'Propriétaire') navigateTo('validateStep1'); else navigateTo('dashTenant'); showToast('Compte créé'); }
+  
+  // --------------------------------------------------------------
+  // RENDER ALL SCREENS (FULL HTML STRING)
+  // --------------------------------------------------------------
+  function renderAllScreens() {
+    return `
+    <!-- SPLASH -->
+    <div id="splash" class="screen active" style="background: linear-gradient(160deg,#0F4A28,#1A6B3C,#0D9488); justify-content:center; align-items:center; text-align:center;">
+      <div style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); width: 100px; height: 100px; border-radius: 26px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;"><i class="fas fa-home" style="font-size: 48px; color: white;"></i></div>
+      <div class="display-hero" style="color:white;">Logezy</div>
+      <div style="color:rgba(255,255,255,0.8); margin-top: 8px;">Votre maison au Bénin & en Afrique</div>
+      <div style="margin-top: 60px;"><i class="fas fa-circle" style="color:white; font-size: 8px; margin:0 4px;"></i><i class="fas fa-circle" style="color:white; opacity:0.4; font-size: 8px;"></i><i class="fas fa-circle" style="color:white; opacity:0.4; font-size: 8px;"></i></div>
+    </div>
+    
+    <!-- ONBOARDING 1 -->
+    <div id="onboard1" class="screen" style="background: linear-gradient(160deg,#0F2A18,#1A6B3C,#0D9488);">
+      <div class="status-bar" style="color:white;"><span>9:41</span><span><i class="fas fa-signal"></i> <i class="fas fa-battery-full"></i></span></div>
+      <div style="text-align:right; padding:8px 20px;"><button class="btn btn-ghost" style="background:rgba(255,255,255,0.1); color:white; border:1px solid rgba(255,255,255,0.3);" onclick="navigateTo('choice')">Passer</button></div>
+      <div style="flex:1; padding:20px; color:white;">
+        <div style="background: rgba(255,255,255,0.1); border-radius:24px; padding:20px; margin-bottom:30px;">🔍 Recherche rapide</div>
+        <div class="h1" style="color:white;">Trouvez votre maison idéale</div>
+        <div style="margin-top:16px;">✓ Recherche par ville & quartier<br>✓ Filtres avancés<br>✓ Vue carte & vue liste</div>
+      </div>
+      <div style="padding:20px;"><button class="btn btn-primary btn-full" style="background:#F59E0B; color:#0F172A;" onclick="navigateTo('onboard2')">Suivant →</button></div>
+    </div>
+    
+    <!-- ONBOARDING 2 -->
+    <div id="onboard2" class="screen" style="background: linear-gradient(160deg,#0C1F3D,#1E3A8A,#3B82F6);">
+      <div class="status-bar" style="color:white;"><span>9:41</span><span><i class="fas fa-signal"></i> <i class="fas fa-battery-full"></i></span></div>
+      <div style="text-align:right; padding:8px 20px;"><button class="btn btn-ghost" style="background:rgba(255,255,255,0.1); color:white;" onclick="navigateTo('choice')">Passer</button></div>
+      <div style="flex:1; padding:20px; color:white;">
+        <div style="text-align:center;"><i class="fas fa-lock" style="font-size:64px;"></i></div>
+        <div class="h1" style="color:white;">Transactions sécurisées</div>
+        <div>✓ MTN MoMo & Moov Flooz<br>✓ Carte bancaire<br>✓ Séquestre pour ventes</div>
+      </div>
+      <div style="padding:20px;"><button class="btn btn-primary btn-full" style="background:#60A5FA;" onclick="navigateTo('onboard3')">Suivant →</button></div>
+    </div>
+    
+    <!-- ONBOARDING 3 -->
+    <div id="onboard3" class="screen" style="background: linear-gradient(160deg,#3B1010,#7C2D12,#F59E0B);">
+      <div class="status-bar" style="color:white;"><span>9:41</span><span><i class="fas fa-signal"></i> <i class="fas fa-battery-full"></i></span></div>
+      <div style="text-align:right; padding:8px 20px;"><button class="btn btn-ghost" style="background:rgba(255,255,255,0.1); color:white;" onclick="navigateTo('choice')">Passer</button></div>
+      <div style="flex:1; padding:20px; color:white;">
+        <div><i class="fas fa-clipboard-list" style="font-size:64px;"></i></div>
+        <div class="h1">Propriétaires vérifiés</div>
+        <div>✓ Titre foncier vérifié<br>✓ Identité confirmée<br>✓ Badge vérifié</div>
+      </div>
+      <div style="padding:20px;"><button class="btn btn-primary btn-full" style="background:#F59E0B; color:#0F172A;" onclick="navigateTo('choice')">Commencer 🚀</button></div>
+    </div>
+    
+    <!-- CHOICE SCREEN -->
+    <div id="choice" class="screen" style="background:#F8FAFC;">
+      <div class="gradient-header"><div style="font-size:28px; font-weight:bold;">Logezy</div><div>Votre maison, en toute confiance.</div></div>
+      <div class="card" style="margin: -20px 16px 16px; padding:16px;"><div class="flex-between"><div>🏠 1 200+ annonces</div><div>✅ 450+ vérifiés</div><div>📍 77 communes</div></div></div>
+      <div class="scrollable" style="padding:0 16px;">
+        <div class="h3">🔥 Annonces populaires</div>
+        <div class="property-card card" style="margin-top:8px; padding:12px;"><div class="flex-between"><span>🏡 Villa Fidjrossè</span><span>150k FCFA</span></div></div>
+        <button class="btn btn-primary btn-full" style="margin:16px 0;" onclick="navigateTo('register')">Créer un compte gratuitement</button>
+        <button class="btn btn-secondary btn-full" onclick="navigateTo('login')">J'ai déjà un compte</button>
+        <button class="btn btn-ghost btn-full" onclick="guestMode=true; navigateTo('guestHome')">Continuer sans compte →</button>
+      </div>
+    </div>
+    
+    <!-- GUEST HOME -->
+    <div id="guestHome" class="screen">
+      <div class="gradient-header" style="display:flex; justify-content:space-between;"><span>Bienvenue sur Logezy 🏡</span><button class="btn btn-small btn-secondary" style="background:white;" onclick="navigateTo('login')">Connexion</button></div>
+      <div style="padding:16px;"><div class="card" style="padding:12px;"><i class="fas fa-search"></i> Rechercher un bien...</div></div>
+      <div class="scrollable" style="padding:0 16px;">
+        <div class="flex-between"><span class="h3">1 247 annonces</span><span class="text-primary" onclick="navigateTo('searchScreen')">Voir la carte 🗺</span></div>
+        <div class="property-card card"><div class="flex-between"><div><b>Villa 4 ch. Fidjrossè</b><br>📍 150 000 FCFA/mois</div><button class="btn btn-small btn-primary" onclick="showToast('Connectez-vous pour contacter'); navigateTo('login')">Contacter →</button></div></div>
+        <div class="property-card card"><div class="flex-between"><div><b>Maison F3 Abomey-Calavi</b><br>📍 85 000 FCFA/mois</div><button class="btn btn-small btn-primary" onclick="showToast('Connectez-vous'); navigateTo('login')">Contacter →</button></div></div>
+        <div class="card bg-primary" style="padding:16px; color:white; margin:16px 0;"><i class="fas fa-key"></i> Connectez-vous pour contacter les propriétaires</div>
+      </div>
+      <div class="bottom-nav" id="bottomNavGuest">
+        <div class="nav-item" data-tab="home" onclick="navigateTo('guestHome')"><i class="fas fa-home"></i><div>Accueil</div></div>
+        <div class="nav-item" data-tab="search" onclick="navigateTo('searchScreen')"><i class="fas fa-search"></i><div>Recherche</div></div>
+        <div class="nav-item" data-tab="favorites" onclick="showToast('Connectez-vous pour accéder aux favoris'); navigateTo('login')"><i class="fas fa-heart"></i><div>Favoris</div></div>
+        <div class="nav-item" data-tab="messages" onclick="showToast('Connectez-vous'); navigateTo('login')"><i class="fas fa-comment"></i><div>Messages</div></div>
+        <div class="nav-item" data-tab="profile" onclick="navigateTo('login')"><i class="fas fa-user"></i><div>Profil</div></div>
+      </div>
+    </div>
+    
+    <!-- LOGIN -->
+    <div id="login" class="screen">
+      <div class="gradient-header" style="text-align:center;"><i class="fas fa-home" style="font-size:36px;"></i><div class="h1">Connexion</div></div>
+      <div class="scrollable" style="padding:32px 24px;">
+        <input type="tel" placeholder="+229 97 00 00 00" id="loginPhone" style="margin-bottom:16px;"><br>
+        <input type="password" placeholder="Mot de passe" id="loginPass"><br>
+        <div style="text-align:right; margin:8px 0;"><a href="#" onclick="showToast('Mot de passe oublié - démo');">Mot de passe oublié ?</a></div>
+        <button class="btn btn-primary btn-full" onclick="doLogin();">Se connecter</button>
+        <div style="text-align:center; margin:16px 0;">ou</div>
+        <button class="btn btn-secondary btn-full" onclick="navigateTo('register')">S'inscrire</button>
+        <button class="btn btn-ghost btn-full" onclick="guestMode=true; navigateTo('guestHome')">Continuer sans compte</button>
+      </div>
+    </div>
+    
+    <!-- REGISTER -->
+    <div id="register" class="screen">
+      <div class="status-bar" style="background:white;"><span>9:41</span><span></span></div>
+      <div style="padding:20px;"><i class="fas fa-arrow-left" onclick="navigateTo('login')"></i> <span class="h3">Créer un compte</span></div>
+      <div class="scrollable" style="padding:0 20px;">
+        <div class="label-caps">JE SUIS...</div>
+        <div class="flex-between" style="gap:8px; margin:12px 0;">
+          <button class="btn ${selectedRole === 'Locataire' ? 'btn-primary' : 'btn-secondary'}" onclick="selectedRole='Locataire'; document.getElementById('registerRoleLabel').innerText='Locataire'">Locataire</button>
+          <button class="btn ${selectedRole === 'Propriétaire' ? 'btn-primary' : 'btn-secondary'}" onclick="selectedRole='Propriétaire'; document.getElementById('registerRoleLabel').innerText='Propriétaire'">Propriétaire</button>
+          <button class="btn ${selectedRole === 'Agent' ? 'btn-primary' : 'btn-secondary'}" onclick="selectedRole='Agent'; document.getElementById('registerRoleLabel').innerText='Agent'">Agent</button>
+        </div>
+        <div class="flex-between"><input placeholder="Prénom" style="width:48%;"><input placeholder="Nom" style="width:48%;"></div>
+        <input placeholder="Téléphone WhatsApp" style="margin:12px 0;"><input placeholder="Email"><input placeholder="Mot de passe" type="password">
+        <div id="infoBoxProprio" style="background:#FEF3C7; padding:12px; border-radius:12px; margin:12px 0; display: ${selectedRole !== 'Locataire' ? 'block' : 'none'};">💡 Frais d'activation : 15 000 FCFA/an</div>
+        <button class="btn btn-primary btn-full" onclick="doRegister(selectedRole);">Créer mon compte →</button>
+      </div>
+    </div>
+    
+    <!-- DASHBOARD OWNER (simplified but all func) -->
+    <div id="dashOwner" class="screen">
+      <div class="gradient-header"><div class="flex-between"><span>Tableau de bord / M. Koffi</span><span class="badge">Propriétaire ✓</span></div></div>
+      <div class="scrollable" style="padding:20px;">
+        <div class="card" style="padding:16px; margin-bottom:16px;"><div class="flex-between"><span>🏠 3 Annonces</span><span>💰 335k FCFA/mois</span><span>💬 5 Messages</span></div></div>
+        <div class="flex-between"><span class="h3">Mes annonces</span><button class="btn btn-small btn-primary" onclick="navigateTo('publish')">+ Nouvelle</button></div>
+        <div class="property-card card" style="padding:12px;"><div class="flex-between"><span>🏡 Villa 4ch Fidjrossè</span><button class="btn btn-ghost" onclick="navigateTo('listing')">Modifier</button></div></div>
+        <div class="property-card card" style="padding:12px;"><div class="flex-between"><span>🏠 Maison F3 Calavi</span><button class="btn btn-ghost" onclick="navigateTo('listing')">Modifier</button></div></div>
+        <div class="h3" style="margin-top:16px;">Derniers loyers</div>
+        <div class="card" style="padding:12px;">✅ M. Alabi - Villa Fidjrossè - 150 000 FCFA</div>
+        <button class="btn btn-secondary btn-full" onclick="showToast('Déconnexion'); guestMode=true; navigateTo('guestHome');">Se déconnecter</button>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item" data-tab="home" onclick="navigateTo('homeConnected')"><i class="fas fa-home"></i><div>Accueil</div></div>
+        <div class="nav-item" data-tab="search" onclick="navigateTo('searchScreen')"><i class="fas fa-search"></i><div>Recherche</div></div>
+        <div class="nav-item" data-tab="favorites" onclick="navigateTo('dashTenant')"><i class="fas fa-heart"></i><div>Favoris</div></div>
+        <div class="nav-item" data-tab="messages" onclick="navigateTo('messagesScreen')"><i class="fas fa-comment"></i><div>Messages</div></div>
+        <div class="nav-item active" data-tab="profile" onclick="navigateTo('dashOwner')"><i class="fas fa-user"></i><div>Profil</div></div>
+      </div>
+    </div>
+    
+    <!-- TENANT DASHBOARD -->
+    <div id="dashTenant" class="screen">
+      <div class="gradient-header" style="background: linear-gradient(160deg,#1E3A5F,#3B82F6);"><div>Mon espace Locataire</div></div>
+      <div class="scrollable" style="padding:20px;">
+        <div class="card" style="padding:16px;"><div class="flex-between"><span>❤️ 7 Favoris</span><span>🔔 2 Alertes</span><span>💬 3 Messages</span></div></div>
+        <div class="flex-between"><span class="h3">Mes favoris</span><button class="btn btn-small btn-primary" onclick="navigateTo('listing')">Voir tout</button></div>
+        <div class="property-card card"><div class="flex-between"><span>🏡 Villa Fidjrossè 150k FCFA</span><i class="fas fa-heart text-primary"></i></div></div>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item" data-tab="home" onclick="navigateTo('homeConnected')"><i class="fas fa-home"></i><div>Accueil</div></div>
+        <div class="nav-item" data-tab="search" onclick="navigateTo('searchScreen')"><i class="fas fa-search"></i><div>Recherche</div></div>
+        <div class="nav-item active" data-tab="favorites" onclick="navigateTo('dashTenant')"><i class="fas fa-heart"></i><div>Favoris</div></div>
+        <div class="nav-item" data-tab="messages" onclick="navigateTo('messagesScreen')"><i class="fas fa-comment"></i><div>Messages</div></div>
+        <div class="nav-item" data-tab="profile" onclick="navigateTo('profileScreen')"><i class="fas fa-user"></i><div>Profil</div></div>
+      </div>
+    </div>
+    
+    <!-- SEARCH SCREEN (map/list) -->
+    <div id="searchScreen" class="screen">
+      <div style="padding: 12px;"><i class="fas fa-arrow-left" onclick="navigateTo('homeConnected')"></i> <input placeholder="Rechercher Cotonou..." style="width:80%;"></div>
+      <div class="card" style="margin:0 12px; height:200px; background:#D1FAE5; display:flex; align-items:center; justify-content:center;">🗺️ Carte interactive (Cotonou) 📍 Pins</div>
+      <div class="scrollable" style="padding:12px;"><div class="property-card card"><div class="flex-between"><span>Villa Fidjrossè 150k FCFA</span><button class="btn btn-small btn-primary" onclick="navigateTo('listing')">Voir</button></div></div></div>
+      <div class="bottom-nav">
+        <div class="nav-item" data-tab="home" onclick="navigateTo('homeConnected')"><i class="fas fa-home"></i><div>Accueil</div></div>
+        <div class="nav-item active" data-tab="search" onclick="navigateTo('searchScreen')"><i class="fas fa-search"></i><div>Recherche</div></div>
+        <div class="nav-item" data-tab="favorites" onclick="navigateTo('dashTenant')"><i class="fas fa-heart"></i><div>Favoris</div></div>
+        <div class="nav-item" data-tab="messages" onclick="navigateTo('messagesScreen')"><i class="fas fa-comment"></i><div>Messages</div></div>
+        <div class="nav-item" data-tab="profile" onclick="currentUser?navigateTo('dashOwner'):navigateTo('login')"><i class="fas fa-user"></i><div>Profil</div></div>
+      </div>
+    </div>
+    
+    <!-- LISTING DETAIL -->
+    <div id="listing" class="screen">
+      <div style="position:relative;"><div style="height:200px; background:#E8F5EE; display:flex; align-items:center; justify-content:center;"><i class="fas fa-home" style="font-size:64px;"></i></div><i class="fas fa-arrow-left" style="position:absolute; top:20px; left:20px; background:white; padding:8px; border-radius:30px;" onclick="navigateTo('searchScreen')"></i></div>
+      <div class="scrollable" style="padding:16px;">
+        <div><span class="badge">📍 Fidjrossè</span><span class="badge badge-verified">✓ Vérifié</span></div>
+        <div class="h2">Villa 4 chambres - Fidjrossè</div>
+        <div class="price-large text-primary">150 000 FCFA <span style="font-size:14px;">/ mois</span></div>
+        <div class="flex-between" style="margin:12px 0;"><span>🛏️ 4 ch</span><span>🚿 3 sdb</span><span>📐 250m²</span></div>
+        <div class="card" style="padding:12px;"><div class="flex-between"><span>👤 M. Koffi Agossou</span><span class="badge">Propriétaire vérifié</span></div></div>
+        <div class="flex-between" style="gap:8px; margin-top:16px;"><button class="btn btn-secondary" style="flex:1;" onclick="navigateTo('messagesScreen')">💬 Message</button><button class="btn btn-primary" style="flex:1;" onclick="showToast('Paiement loyer démarré'); navigateTo('payment')">💳 Payer le loyer</button></div>
+      </div>
+      <div class="bottom-nav"><div class="nav-item" onclick="navigateTo('homeConnected')"><i class="fas fa-home"></i></div></div>
+    </div>
+    
+    <!-- PAYMENT SCREEN -->
+    <div id="payment" class="screen">
+      <div class="gradient-header"><span class="h2">Paiement du loyer</span></div>
+      <div class="scrollable" style="padding:20px;">
+        <div class="card" style="padding:16px;">Villa 4ch Fidjrossè - 150 000 FCFA<br><span class="label-caps">Commission 5%: 7 500 FCFA</span></div>
+        <div class="card" style="margin:12px 0; padding:12px;"><i class="fas fa-mobile-alt"></i> MTN Mobile Money <input placeholder="Numéro MTN" style="margin-top:8px;"></div>
+        <button class="btn btn-primary btn-full" onclick="showToast('Paiement confirmé !'); navigateTo('homeConnected')">Confirmer le paiement</button>
+      </div>
+    </div>
+    
+    <!-- MESSAGES -->
+    <div id="messagesScreen" class="screen">
+      <div class="gradient-header"><span class="h2">Messages</span></div>
+      <div class="scrollable" style="padding:16px;"><div class="card" style="padding:12px;"><b>M. Alabi:</b> Est-ce que la villa est disponible ?<br><span style="font-size:12px;">Samedi 10h ça vous convient ?</span><button class="btn btn-small btn-primary" style="margin-top:8px;" onclick="navigateTo('listing')">Répondre</button></div></div>
+    </div>
+    
+    <!-- PROFILE SCREEN -->
+    <div id="profileScreen" class="screen">
+      <div class="gradient-header" style="text-align:center;"><i class="fas fa-user-circle" style="font-size:64px;"></i><div>Utilisateur</div></div>
+      <div class="scrollable" style="padding:20px;"><button class="btn btn-secondary btn-full" onclick="guestMode=true; navigateTo('guestHome');">Se déconnecter</button></div>
+      <div class="bottom-nav"><div class="nav-item active"><i class="fas fa-user"></i><div>Profil</div></div></div>
+    </div>
+    
+    <!-- HOME CONNECTED (principal) -->
+    <div id="homeConnected" class="screen">
+      <div class="gradient-header"><div>Bonjour 👋 Trouvez votre maison</div><i class="fas fa-bell"></i></div>
+      <div style="padding:16px;"><div class="card" style="padding:12px;"><i class="fas fa-search"></i> Rechercher une ville...</div></div>
+      <div class="scrollable" style="padding:0 16px;">
+        <div class="flex-between"><span class="h3">Annonces récentes</span><span class="text-primary" onclick="navigateTo('searchScreen')">Voir tout →</span></div>
+        <div class="property-card card"><div class="flex-between"><span>🏡 Villa Fidjrossè 150k FCFA</span><button class="btn btn-small btn-primary" onclick="navigateTo('listing')">Détails</button></div></div>
+        <div class="card bg-gold" style="padding:16px; margin:16px 0;"><i class="fas fa-building"></i> Vous êtes propriétaire ? <button class="btn btn-small" onclick="navigateTo('publish')">Publier une annonce</button></div>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item active" data-tab="home" onclick="navigateTo('homeConnected')"><i class="fas fa-home"></i><div>Accueil</div></div>
+        <div class="nav-item" data-tab="search" onclick="navigateTo('searchScreen')"><i class="fas fa-search"></i><div>Recherche</div></div>
+        <div class="nav-item" data-tab="favorites" onclick="navigateTo('dashTenant')"><i class="fas fa-heart"></i><div>Favoris</div></div>
+        <div class="nav-item" data-tab="messages" onclick="navigateTo('messagesScreen')"><i class="fas fa-comment"></i><div>Messages</div></div>
+        <div class="nav-item" data-tab="profile" onclick="navigateTo(currentUser ? 'dashOwner' : 'dashTenant')"><i class="fas fa-user"></i><div>Profil</div></div>
+      </div>
+    </div>
+    
+    <!-- PUBLISH ANNOUNCE -->
+    <div id="publish" class="screen">
+      <div class="status-bar"><span>Publier une annonce</span><i class="fas fa-arrow-left" onclick="navigateTo('dashOwner')"></i></div>
+      <div class="scrollable" style="padding:16px;"><input placeholder="Titre du bien"><input placeholder="Prix mensuel" style="margin:8px 0;"><textarea placeholder="Description"></textarea><button class="btn btn-primary btn-full" onclick="showToast('Annonce publiée (simulation)'); navigateTo('dashOwner')">Publier →</button></div>
+    </div>
+    
+    <!--VALIDATION steps placeholder -->
+    <div id="validateStep1" class="screen"><div class="gradient-header">Activation 15 000 FCFA</div><button class="btn btn-primary" onclick="navigateTo('dashOwner')">Payer (simulation)</button></div>
+    `;
+  }
+  
+  // after splash timeout
+  setTimeout(() => {
+    if(document.getElementById('splash') && document.getElementById('splash').classList.contains('active')) navigateTo('onboard1');
+  }, 2000);
+  
+  // mount app
+  const root = document.getElementById('appRoot');
+  root.innerHTML = renderAllScreens();
+  // Register role listener after render (manual dynamic)
+  setInterval(() => {
+    const infoBox = document.getElementById('infoBoxProprio');
+    if(infoBox && currentScreen === 'register') {
+      infoBox.style.display = (selectedRole !== 'Locataire') ? 'block' : 'none';
+    }
+  }, 100);
+  window.navigateTo = navigateTo;
+  window.showToast = showToast;
+  window.doLogin = doLogin;
+  window.doRegister = doRegister;
+  window.selectedRole = selectedRole;
+  // initial bottom nav sync after any render
+  setTimeout(() => updateBottomNav(), 50);
+</script>
+</body>
+</html>
